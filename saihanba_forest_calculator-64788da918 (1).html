@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>塞罕坝森林价值个人计算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #1a4d2e 0%, #2d5a27 50%, #3d6b33 100%);
+            min-height: 100vh;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* 主标题区域 */
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 50px;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        /* 主体布局 */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 40px;
+            margin-bottom: 50px;
+        }
+
+        /* 左侧操作区 */
+        .control-panel {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .control-panel h2 {
+            font-size: 2em;
+            color: #2d5a27;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .slider-container {
+            margin-top: 40px;
+        }
+
+        .slider-label {
+            font-size: 1.5em;
+            color: #1a4d2e;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .slider-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #d4a844;
+            text-align: center;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .slider-value span {
+            color: #1a4d2e;
+        }
+
+        .range-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 12px;
+            border-radius: 6px;
+            background: linear-gradient(to right, #a8d5a8 0%, #4a9c4a 100%);
+            outline: none;
+            margin: 20px 0;
+            cursor: pointer;
+        }
+
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #d4a844;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+        }
+
+        .range-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+
+        .range-slider::-moz-range-thumb {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #d4a844;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .slider-hint {
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 15px;
+        }
+
+        /* 背景动画 */
+        .tree-animation {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 200px;
+            pointer-events: none;
+            opacity: 0.15;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .tree {
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-bottom: 40px solid #1a4d2e;
+            margin: 0 2px;
+            animation: grow 0.5s ease-out;
+        }
+
+        @keyframes grow {
+            from {
+                transform: scale(0);
+            }
+            to {
+                transform: scale(1);
+            }
+        }
+
+        /* 右侧展示区 */
+        .results-panel {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.98);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+        }
+
+        .card.water::before {
+            background: linear-gradient(90deg, #4a90d9 0%, #2d7ab8 100%);
+        }
+
+        .card.carbon::before {
+            background: linear-gradient(90deg, #5cb85c 0%, #3d8b3d 100%);
+        }
+
+        .card.air::before {
+            background: linear-gradient(90deg, #8bc34a 0%, #689f38 100%);
+        }
+
+        .card.value::before {
+            background: linear-gradient(90deg, #d4a844 0%, #c9a227 100%);
+        }
+
+        .card-icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .card-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .card-data {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .data-value {
+            font-size: 2.2em;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .data-unit {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .card-metaphor {
+            font-size: 0.85em;
+            color: #555;
+            line-height: 1.6;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .card-metaphor strong {
+            color: #d4a844;
+            font-weight: 700;
+        }
+
+        /* 颜色方案 */
+        .card.water .data-value {
+            color: #4a90d9;
+        }
+
+        .card.carbon .data-value {
+            color: #5cb85c;
+        }
+
+        .card.air .data-value {
+            color: #8bc34a;
+        }
+
+        .card.value .data-value {
+            color: #d4a844;
+        }
+
+        /* 结尾引导文案 */
+        .footer-message {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            color: white;
+            font-size: 1.2em;
+            line-height: 1.8;
+            margin-top: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .footer-message strong {
+            color: #d4a844;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .results-panel {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2.2em;
+            }
+
+            .control-panel h2 {
+                font-size: 1.6em;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 20px 10px;
+            }
+
+            .control-panel, .card {
+                padding: 20px;
+            }
+
+            .card-data {
+                text-align: center;
+            }
+
+            .data-value {
+                font-size: 1.8em;
+            }
+        }
+
+        /* 数字滚动动画 */
+        .number-animate {
+            display: inline-block;
+            transition: all 0.3s ease-out;
+        }
+
+        /* 卡片1和4占满一行 */
+        .card.water, .card.value {
+            grid-column: 1 / -1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>如果这片林海有一亩属于你...</h1>
+            <p>塞罕坝森林价值个人计算器</p>
+        </div>
+
+        <div class="main-content">
+            <!-- 左侧操作区 -->
+            <div class="control-panel">
+                <h2>拖动滑块，看看你拥有的森林面积能创造多少价值</h2>
+
+                <div class="slider-container">
+                    <span class="slider-value" id="areaDisplay"><span>你拥有的森林面积：</span>10 亩</span>
+                    <input type="range" class="range-slider" id="areaSlider" min="1" max="1150000" value="10" step="1">
+                    <p class="slider-hint">范围：1亩 - 115万亩（塞罕坝总面积）</p>
+                </div>
+
+                <div class="tree-animation" id="treeAnimation"></div>
+            </div>
+
+            <!-- 右侧展示区 -->
+            <div class="results-panel">
+                <!-- 水源涵养卡片 -->
+                <div class="card water">
+                    <div class="card-icon">💧</div>
+                    <div class="card-title">水源涵养</div>
+                    <div class="card-data">
+                        <span class="data-value number-animate" id="waterAmount">0.002</span>
+                        <span class="data-unit">亿立方米/年</span>
+                    </div>
+                    <div class="card-metaphor" id="waterMetaphor">
+                        这片森林每年可为你涵养 <strong>0.002</strong> 亿立方米的清洁水源。<br>
+                        这相当于注满 <strong>10</strong> 个标准游泳池，或满足 <strong>1</strong> 万人一年的基本用水需求。<br>
+                        其生态价值约为 <strong>4.64</strong> 万元/年。
+                    </div>
+                </div>
+
+                <!-- 固碳释氧卡片 -->
+                <div class="card carbon">
+                    <div class="card-icon">🌿</div>
+                    <div class="card-title">固碳释氧</div>
+                    <div class="card-data">
+                        <span class="data-value number-animate" id="carbonAmount">0.65</span>
+                        <span class="data-unit">吨固碳/年</span>
+                    </div>
+                    <div class="card-metaphor" id="carbonMetaphor">
+                        这片森林每年可为你固定 <strong>0.65</strong> 吨二氧化碳，并释放 <strong>0.47</strong> 吨氧气。<br>
+                        固定的碳量，相当于中和了 <strong>0</strong> 辆小轿车行驶一年的碳排放。<br>
+                        释放的氧气，可供 <strong>6</strong> 人呼吸一年。<br>
+                        其生态价值约为 <strong>4.29</strong> 万元/年。
+                    </div>
+                </div>
+
+                <!-- 空气净化卡片 -->
+                <div class="card air">
+                    <div class="card-icon">🌬️</div>
+                    <div class="card-title">空气净化</div>
+                    <div class="card-data">
+                        <span class="data-value number-animate" id="airAmount">0.057</span>
+                        <span class="data-unit">吨/年</span>
+                    </div>
+                    <div class="card-metaphor" id="airMetaphor">
+                        这片森林相当于一台巨大的空气净化器，每年可为你吸收 <strong>0.057</strong> 吨灰尘、二氧化硫等有害物质。<br>
+                        这大约相当于 <strong>877</strong> 台家用空气净化器的年净化量。
+                    </div>
+                </div>
+
+                <!-- 生态总价值卡片 -->
+                <div class="card value">
+                    <div class="card-icon">💰</div>
+                    <div class="card-title">生态总价值</div>
+                    <div class="card-data">
+                        <span class="data-value number-animate" id="totalValue">13.56</span>
+                        <span class="data-unit">万元/年</span>
+                    </div>
+                    <div class="card-metaphor" id="valueMetaphor">
+                        综合来看，你这片森林每年创造的生态总价值约为 <strong>13.56</strong> 万元。<br>
+                        它就像一个绿色的银行，持续为你存入健康和财富。
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-message">
+            <strong>这，只是塞罕坝115万亩林海中属于你的一小片。</strong><br>
+            每一亩绿色，都在默默提供着无法估量的生态福祉。<br>
+            保护森林，就是投资我们共同的未来。
+        </div>
+    </div>
+
+    <script>
+        // 塞罕坝基础数据
+        const BASE_DATA = {
+            totalArea: 1150000, // 115万亩
+            totalWaterVolume: 2.84, // 2.84亿立方米
+            totalWaterValue: 53.4, // 53.4亿元
+            totalCarbon: 74.7, // 74.7万吨
+            totalOxygen: 54.5, // 54.5万吨
+            totalCarbonValue: 49.4, // 49.4亿元
+            totalPollutants: 6.5, // 6.5万吨
+            totalValue: 155.9 // 155.9亿元
+        };
+
+        // 获取DOM元素
+        const slider = document.getElementById('areaSlider');
+        const areaDisplay = document.getElementById('areaDisplay');
+        const treeAnimation = document.getElementById('treeAnimation');
+
+        // 数据卡片元素
+        const waterAmount = document.getElementById('waterAmount');
+        const waterMetaphor = document.getElementById('waterMetaphor');
+        const carbonAmount = document.getElementById('carbonAmount');
+        const carbonMetaphor = document.getElementById('carbonMetaphor');
+        const airAmount = document.getElementById('airAmount');
+        const airMetaphor = document.getElementById('airMetaphor');
+        const totalValue = document.getElementById('totalValue');
+        const valueMetaphor = document.getElementById('valueMetaphor');
+
+        // 格式化数字
+        function formatNumber(num, decimals) {
+            return num.toFixed(decimals);
+        }
+
+        // 格式化大数字（添加万、亿等单位）
+        function formatLargeNumber(num) {
+            if (num >= 100000000) {
+                return (num / 100000000).toFixed(2) + '亿';
+            } else if (num >= 10000) {
+                return (num / 10000).toFixed(2) + '万';
+            } else {
+                return num.toFixed(0);
+            }
+        }
+
+        // 更新树木动画
+        function updateTreeAnimation(area) {
+            const treeCount = Math.min(50, Math.ceil(area / 1000)); // 最多50棵树
+            treeAnimation.innerHTML = '';
+
+            for (let i = 0; i < treeCount; i++) {
+                const tree = document.createElement('div');
+                tree.className = 'tree';
+                const scale = 0.5 + (i / treeCount) * 0.5; // 渐变大小
+                const delay = (i / treeCount) * 0.3;
+                tree.style.transform = `scale(${scale})`;
+                tree.style.animationDelay = `${delay}s`;
+                treeAnimation.appendChild(tree);
+            }
+        }
+
+        // 计算并更新所有数据
+        function calculateAndUpdate() {
+            const area = parseInt(slider.value);
+
+            // 更新面积显示
+            areaDisplay.innerHTML = `<span>你拥有的森林面积：</span>${area.toLocaleString()} 亩`;
+
+            // 计算水源涵养
+            const waterVolume = (BASE_DATA.totalWaterVolume / BASE_DATA.totalArea) * area; // 亿立方米
+            const waterValue = (BASE_DATA.totalWaterValue / BASE_DATA.totalArea) * area * 10000; // 万元
+            const pools = Math.floor((waterVolume * 100000000) / 2000); // 标准游泳池（2000立方米）
+            const peopleWater = Math.floor((waterVolume * 100000000) / 200); // 万人（每人每年200立方米）
+
+            waterAmount.textContent = formatNumber(waterVolume, 3);
+            waterMetaphor.innerHTML = `
+                这片森林每年可为你涵养 <strong>${formatNumber(waterVolume, 3)}</strong> 亿立方米的清洁水源。<br>
+                这相当于注满 <strong>${pools.toLocaleString()}</strong> 个标准游泳池，或满足 <strong>${peopleWater.toLocaleString()}</strong> 万人一年的基本用水需求。<br>
+                其生态价值约为 <strong>${formatNumber(waterValue, 2)}</strong> 万元/年。
+            `;
+
+            // 计算固碳释氧
+            const carbonAmountValue = (BASE_DATA.totalCarbon * 10000 / BASE_DATA.totalArea) * area; // 吨
+            const oxygenAmountValue = (BASE_DATA.totalOxygen * 10000 / BASE_DATA.totalArea) * area; // 吨
+            const carbonValue = (BASE_DATA.totalCarbonValue / BASE_DATA.totalArea) * area * 10000; // 万元
+            const cars = Math.floor(carbonAmountValue / 2.6); // 辆小轿车（每辆2.6吨/年）
+            const peopleOxygen = Math.floor(oxygenAmountValue / 0.075); // 人（每人每年0.075吨）
+
+            carbonAmount.textContent = formatNumber(carbonAmountValue, 2);
+            carbonMetaphor.innerHTML = `
+                这片森林每年可为你固定 <strong>${formatNumber(carbonAmountValue, 2)}</strong> 吨二氧化碳，并释放 <strong>${formatNumber(oxygenAmountValue, 2)}</strong> 吨氧气。<br>
+                固定的碳量，相当于中和了 <strong>${cars.toLocaleString()}</strong> 辆小轿车行驶一年的碳排放。<br>
+                释放的氧气，可供 <strong>${peopleOxygen.toLocaleString()}</strong> 人呼吸一年。<br>
+                其生态价值约为 <strong>${formatNumber(carbonValue, 2)}</strong> 万元/年。
+            `;
+
+            // 计算空气净化
+            const pollutantsAmount = (BASE_DATA.totalPollutants * 10000 / BASE_DATA.totalArea) * area; // 吨
+            const airPurifiers = Math.floor((pollutantsAmount * 1000) / 1); // 台空气净化器（每台1公斤/年）
+
+            airAmount.textContent = formatNumber(pollutantsAmount, 3);
+            airMetaphor.innerHTML = `
+                这片森林相当于一台巨大的空气净化器，每年可为你吸收 <strong>${formatNumber(pollutantsAmount, 3)}</strong> 吨灰尘、二氧化硫等有害物质。<br>
+                这大约相当于 <strong>${airPurifiers.toLocaleString()}</strong> 台家用空气净化器的年净化量。
+            `;
+
+            // 计算生态总价值
+            const totalValueAmount = (BASE_DATA.totalValue / BASE_DATA.totalArea) * area * 10000; // 万元
+
+            totalValue.textContent = formatNumber(totalValueAmount, 2);
+            valueMetaphor.innerHTML = `
+                综合来看，你这片森林每年创造的生态总价值约为 <strong>${formatNumber(totalValueAmount, 2)}</strong> 万元。<br>
+                它就像一个绿色的银行，持续为你存入健康和财富。
+            `;
+
+            // 更新树木动画
+            updateTreeAnimation(area);
+        }
+
+        // 监听滑块变化
+        slider.addEventListener('input', calculateAndUpdate);
+
+        // 初始化
+        calculateAndUpdate();
+    </script>
+</body>
+</html>
